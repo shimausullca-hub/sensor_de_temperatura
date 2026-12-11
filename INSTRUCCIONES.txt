@@ -1,0 +1,25 @@
+ACTUALIZACIÓN GP08 – TEMPERATURA Y NIVEL
+
+Archivos incluidos:
+- supervision.py: módulo para mostrar los indicadores de temperatura y nivel.
+- Este archivo de instrucciones.
+
+Cómo incorporarlo al repositorio:
+1. Sube supervision.py a la misma carpeta donde está app.py en GitHub.
+2. Abre app.py y agrega junto a los demás imports:
+   from supervision import mostrar_supervision
+3. En el lugar de la página donde quieres mostrar los indicadores, agrega:
+   mostrar_supervision()
+4. Guarda los cambios y espera que Streamlit Cloud actualice la aplicación.
+
+IMPORTANTE:
+No reemplaces tu app.py completo. Solo agrega el import y la llamada para conservar las fichas,
+imágenes y demás secciones actuales.
+
+Dependencias:
+Si requirements.txt ya contiene streamlit, no necesitas modificarlo. Si no, agrega:
+streamlit
+
+Los valores iniciales de 25 °C y 38 % son de demostración. El botón genera cambios simulados.
+Para mostrar valores reales se requiere conectar el PLC y configurar el protocolo y las direcciones
+de lectura correspondientes.
