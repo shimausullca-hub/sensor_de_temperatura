@@ -4,8 +4,20 @@ import pandas as pd
 import streamlit as st
 
 st.set_page_config(page_title="GP08 | Sistema de control térmico", page_icon="🏭", layout="wide")
-ROOT = Path(__file__).parent
-with (ROOT / "dispositivos.json").open(encoding="utf-8") as f:
+ROOT = Path(__file__).resolve().parent
+
+def find_asset(relative_path):
+    """Busca archivos tanto junto a app.py como dentro de assets/."""
+    candidate = ROOT / relative_path
+    if candidate.is_file():
+        return candidate
+    candidate = ROOT / "assets" / Path(relative_path).name
+    if candidate.is_file():
+        return candidate
+    return None
+
+data_file = ROOT / "dispositivos.json"
+with data_file.open(encoding="utf-8") as f:
     devices = json.load(f)
 by_tag = {d["tag"]: d for d in devices}
 if "selected_tag" not in st.session_state:
@@ -29,9 +41,11 @@ div[data-testid="stExpander"]{border-radius:10px}
 """, unsafe_allow_html=True)
 
 # Main screen: realistic industrial room + selectable component buttons.
-bg = ROOT / "assets" / "industrial_room.png"
-if bg.exists():
+bg = find_asset("industrial_room.png")
+if bg:
     st.image(str(bg), use_container_width=True)
+else:
+    st.warning("No se encontró assets/industrial_room.png. Sube la carpeta assets completa desde el ZIP para mostrar el entorno industrial.")
 st.markdown('<div class="hero-title">Sistema de control térmico</div><div class="hero-sub">Tanque industrial de agua · medición, circulación y regulación automática · PLC Siemens S7-1200</div>', unsafe_allow_html=True)
 st.caption("Vista ambiental ilustrativa de una instalación industrial; no representa la planta física del proyecto ni un montaje certificado.")
 
@@ -62,16 +76,22 @@ st.divider()
 st.markdown(f"## {selected['tag']} — {selected['nombre']}")
 photo_col, info_col=st.columns([0.9,1.35],gap="large")
 with photo_col:
+    local_photo = find_asset(selected.get("imagen", ""))
     if selected.get("foto_url"):
         try:
-            st.image(selected["foto_url"],use_container_width=True)
+            st.image(selected["foto_url"], use_container_width=True)
             st.caption("Fotografía de producto referencial. El modelo comercial puede variar respecto al equipo definitivo.")
         except Exception:
-            st.image(str(ROOT/selected["imagen"]),use_container_width=True)
-            st.caption("No se pudo cargar la fotografía externa; se muestra la ilustración local.")
+            if local_photo:
+                st.image(str(local_photo), use_container_width=True)
+                st.caption("No se pudo cargar la fotografía externa; se muestra la imagen local.")
+            else:
+                st.info("No se pudo cargar la fotografía externa y no se encontró la imagen local. Verifica que hayas subido la carpeta assets.")
+    elif local_photo:
+        st.image(str(local_photo), use_container_width=True)
+        st.caption("Imagen referencial del componente; confirma el modelo definitivo con su ficha del fabricante.")
     else:
-        st.image(str(ROOT/selected["imagen"]),use_container_width=True)
-        st.caption("Ilustración esquemática referencial; falta confirmar una fotografía del modelo definitivo.")
+        st.info("No se encontró la imagen local del componente. Sube la carpeta assets completa desde el ZIP.")
     st.markdown(f"**Señal:** `{selected['senal']}` · {SIGNALS.get(selected['senal'],selected['categoria'])}")
 with info_col:
     st.write(selected["funcion"])
@@ -89,7 +109,10 @@ st.divider()
 tab_arch,tab_io,tab_seq,tab_safe=st.tabs(["🏭 Arquitectura del proceso","📋 Tabla I/O","🔄 Secuencia de operación","🛡️ Seguridad y referencias"])
 with tab_arch:
     st.subheader("Arquitectura conceptual")
-    st.image(str(bg),use_container_width=True,caption="Entorno industrial ilustrativo. La arquitectura funcional se describe a continuación.")
+    if bg:
+        st.image(str(bg), use_container_width=True, caption="Entorno industrial ilustrativo. La arquitectura funcional se describe a continuación.")
+    else:
+        st.warning("Falta assets/industrial_room.png. Sube la carpeta assets completa para mostrar el entorno industrial.")
     st.info("Sensores → módulos de entrada → PLC S7-1200 → interfaces de potencia → calentador, bomba y electroválvula. Este esquema es educativo y no equivale a un plano de cableado.")
 with tab_io:
     rows=[{"TAG":d["tag"],"Componente":d["nombre"],"Categoría":d["categoria"],"Señal":d["senal"],"Dirección/canal":d["direccion"],"Interfaz":d["interfaz"]} for d in devices]
