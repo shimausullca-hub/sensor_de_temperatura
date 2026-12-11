@@ -36,25 +36,34 @@ div.stButton>button{width:100%;min-height:3.1rem;border-radius:11px;border:1px s
 div.stButton>button:hover{border-color:#38bdf8;color:#0284c7}
 [data-testid="stMetric"]{background:#f1f5f9;padding:12px;border-radius:12px;color:#0f172a}
 div[data-testid="stExpander"]{border-radius:10px}
+/* Métricas con contraste alto: evita tarjetas blancas y texto casi invisible */
+div[data-testid="stMetric"]{background:#172b3d !important;border:1px solid #35536d;border-radius:12px;padding:14px 16px !important}
+div[data-testid="stMetricLabel"],div[data-testid="stMetricLabel"] p{color:#cbd5e1 !important;font-weight:700 !important}
+div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] div{color:#ffffff !important;font-weight:800 !important}
+div[data-testid="stMetricDelta"]{color:#bae6fd !important}
+.component-hint{background:linear-gradient(120deg,#102b40,#173b50);border:1px solid #315b73;border-radius:12px;padding:14px 16px;color:#e2e8f0;margin:.5rem 0 1rem}
 .photo-note{font-size:.78rem;color:#94a3b8}
+
 </style>
 """, unsafe_allow_html=True)
 
-# Main screen: realistic industrial room + selectable component buttons.
+# Main screen: industrial photograph with educational component markers.
 bg = find_asset("industrial_room.png")
-if bg:
-    st.image(str(bg), use_container_width=True)
+hotspots = find_asset("industrial_room_hotspots.jpg")
+hero_image = hotspots if hotspots else bg
+if hero_image:
+    st.image(str(hero_image), use_container_width=True)
 else:
-    st.warning("No se encontró assets/industrial_room.png. Sube la carpeta assets completa desde el ZIP para mostrar el entorno industrial.")
+    st.warning("No se encontró la imagen del entorno. Comprueba que la carpeta assets esté incluida en GitHub.")
 st.markdown('<div class="hero-title">Sistema de control térmico</div><div class="hero-sub">Tanque industrial de agua · medición, circulación y regulación automática · PLC Siemens S7-1200</div>', unsafe_allow_html=True)
-st.caption("Vista ambiental ilustrativa de una instalación industrial; no representa la planta física del proyecto ni un montaje certificado.")
+st.caption("Entorno industrial ilustrativo. Los marcadores S01–Y03 y PLC indican zonas aproximadas; no son una ubicación de montaje ni un plano de instalación.")
 
 sensors=[d for d in devices if d["categoria"]=="Sensor"]
 actuators=[d for d in devices if d["categoria"]=="Actuador"]
 control=[d for d in devices if d["categoria"] not in ("Sensor","Actuador")]
 
-st.markdown("### Selecciona un componente de la instalación")
-st.write("Haz clic en cualquiera de los componentes. Su fotografía y resumen técnico aparecerán debajo, sin salir de esta pantalla.")
+st.markdown("### Explora la instalación por componentes")
+st.markdown('<div class="component-hint"><b>Cómo usar:</b> identifica los marcadores sobre la fotografía y selecciona el TAG correspondiente en los botones. La fotografía del equipo y su información técnica aparecerán en el panel inferior.</div>', unsafe_allow_html=True)
 
 def component_group(title, items, columns=4):
     st.markdown(f"**{title}**")
@@ -97,7 +106,7 @@ with info_col:
     st.write(selected["funcion"])
     x,y=st.columns(2)
     x.metric("Categoría",selected["categoria"])
-    y.metric("TAG",selected["tag"])
+    y.metric("Identificador",selected["tag"])
     with st.expander("📋 Información técnica resumida",expanded=True):
         st.markdown(f"**Variable:** {selected['variable']}  \n**Principio:** {selected['principio']}  \n**Salida:** {selected['salida']}  \n**Alimentación:** {selected['alimentacion']}  \n**Rango / dato técnico:** {selected['rango']}")
     with st.expander("🔌 Conexión con el sistema"):
@@ -114,6 +123,15 @@ with tab_arch:
     else:
         st.warning("Falta assets/industrial_room.png. Sube la carpeta assets completa para mostrar el entorno industrial.")
     st.info("Sensores → módulos de entrada → PLC S7-1200 → interfaces de potencia → calentador, bomba y electroválvula. Este esquema es educativo y no equivale a un plano de cableado.")
+    st.markdown("#### Selección rápida desde la arquitectura")
+    quick_cols=st.columns(4)
+    quick_tags=["S01","S02","S03","S04","Y01","Y02","Y03","PLC01"]
+    for i,tag in enumerate(quick_tags):
+        item=by_tag[tag]
+        with quick_cols[i%4]:
+            if st.button(f"{tag} · {item['nombre'].split(' ')[0]}",key=f"arch_{tag}",use_container_width=True):
+                st.session_state.selected_tag=tag
+                st.rerun()
 with tab_io:
     rows=[{"TAG":d["tag"],"Componente":d["nombre"],"Categoría":d["categoria"],"Señal":d["senal"],"Dirección/canal":d["direccion"],"Interfaz":d["interfaz"]} for d in devices]
     df=pd.DataFrame(rows)
