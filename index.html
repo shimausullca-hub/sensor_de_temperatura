@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10283f">
+  <title>Explorador I/O | Control térmico GP08</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">I/O</div>
+    <div>
+      <div class="eyebrow">MECATRÓNICA INDUSTRIAL · PROYECTO GP08</div>
+      <h1>Explorador interactivo de arquitectura I/O</h1>
+      <p>Sistema de control térmico · Tanque industrial con agua</p>
+    </div>
+  </div>
+  <div class="plc-chip"><span class="status-dot"></span><div><small>CONTROLADOR</small><b>PLC Siemens S7-1200</b></div></div>
+</header>
+
+<main>
+  <section class="intro">
+    <div>
+      <span class="section-kicker">VISTA GENERAL DEL PROCESO</span>
+      <h2>Arquitectura del sistema</h2>
+      <p>Selecciona cualquier sensor, actuador o equipo para consultar su ficha técnica, tipo de señal, direccionamiento y recomendaciones de conexión.</p>
+    </div>
+    <div class="summary">
+      <div><b id="deviceTotal">15</b><span>Componentes</span></div>
+      <div><b>5</b><span>Tipos de señal</span></div>
+      <div><b>1</b><span>Controlador</span></div>
+    </div>
+  </section>
+
+  <section class="panel process">
+    <div class="section-head">
+      <div><span class="section-kicker">01 · PROCESO INDUSTRIAL</span><h2>Tanque de control térmico</h2></div>
+      <span class="tag-soft">Modelo educativo</span>
+    </div>
+    <div class="tank-area">
+      <div class="device-column" id="leftPins"></div>
+      <div class="tank-wrap">
+        <div class="pipe pipe-in"></div>
+        <div class="tank">
+          <div class="water" id="tankWater"></div>
+          <div class="tank-label"><b>TANQUE INDUSTRIAL</b><span>Agua · calentamiento</span></div>
+          <div class="heater"></div>
+          <div class="tank-temp" id="tankTempLabel">25 °C</div>
+        </div>
+        <div class="tank-caption">Medición de temperatura, nivel y circulación</div>
+      </div>
+      <div class="device-column" id="rightPins"></div>
+      <div class="plc-card"><div class="plc-icon">PLC</div><b>S7-1200</b><small>Procesamiento y control</small></div>
+    </div>
+    <div class="legend">
+      <span class="legend-item DI">DI <small>Entrada digital</small></span>
+      <span class="legend-item DO">DO <small>Salida digital</small></span>
+      <span class="legend-item AI">AI <small>Entrada analógica</small></span>
+      <span class="legend-item AO">AO <small>Salida analógica</small></span>
+      <span class="legend-item HSC">HSC <small>Conteo rápido</small></span>
+    </div>
+  </section>
+
+  <section class="panel simulation">
+    <div class="section-head">
+      <div><span class="section-kicker">02 · SUPERVISIÓN</span><h2>Simulación del proceso</h2></div>
+      <span class="tag-soft">Valores demostrativos</span>
+    </div>
+    <div class="sim-grid">
+      <label class="sim-control"><span>Temperatura del tanque <strong id="tempValue">25.0 °C</strong></span><input id="tempSlider" type="range" min="0" max="100" step="0.5" value="25"></label>
+      <label class="sim-control"><span>Nivel del tanque <strong id="levelValue">38 %</strong></span><input id="levelSlider" type="range" min="0" max="100" step="1" value="38"></label>
+      <label class="sim-control"><span>Presión <strong id="pressureValue">2.0 bar</strong></span><input id="pressureSlider" type="range" min="0" max="10" step="0.1" value="2"></label>
+      <label class="sim-control"><span>Caudal <strong id="flowValue">10 L/min</strong></span><input id="flowSlider" type="range" min="0" max="100" step="0.5" value="10"></label>
+    </div>
+    <div class="sim-note" id="safetyMessage">Simulación educativa: los valores no provienen de sensores físicos.</div>
+  </section>
+
+  <section class="panel actuators">
+    <div class="section-head">
+      <div><span class="section-kicker">03 · SALIDAS DE CONTROL</span><h2>Control de actuadores</h2></div>
+      <label class="auto-switch"><input id="autoMode" type="checkbox" checked><span></span>Modo automático</label>
+    </div>
+    <div class="actuator-grid" id="actuatorStates"></div>
+    <p class="note">La resistencia solo se habilita en la simulación cuando el nivel es suficiente y existe circulación. Esto no controla un PLC ni maquinaria real.</p>
+  </section>
+
+  <section class="workspace">
+    <div class="panel device-panel">
+      <div class="section-head"><div><span class="section-kicker">04 · EXPLORADOR</span><h2>Componentes del sistema</h2></div><span class="count" id="resultCount">15 elementos</span></div>
+      <label for="search">Buscar por TAG o nombre</label>
+      <div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Ej. S01, PT100, bomba, PLC..."></div>
+      <label for="filter">Filtrar por tipo de señal</label>
+      <select id="filter">
+        <option value="ALL">Todas las señales</option><option value="DI">DI · Entrada digital</option>
+        <option value="DO">DO · Salida digital</option><option value="AI">AI · Entrada analógica</option>
+        <option value="AO">AO · Salida analógica</option><option value="HSC">HSC · Conteo rápido</option>
+        <option value="POWER">Alimentación / potencia</option><option value="CTRL">Control / comunicación</option>
+      </select>
+      <div id="deviceList" class="device-list"></div>
+      <p id="emptyState" class="empty" hidden>No se encontraron componentes. Prueba otro TAG o filtro.</p>
+    </div>
+    <article class="panel detail" id="detail" aria-live="polite">
+      <span class="section-kicker">05 · INFORMACIÓN TÉCNICA</span>
+      <h2>Ficha técnica</h2>
+      <p>Selecciona un componente de la lista o del esquema del proceso para visualizar su información.</p>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><div><span class="section-kicker">06 · ASIGNACIÓN</span><h2>Tabla general de entradas y salidas</h2></div><span class="tag-soft">Tabla I/O</span></div>
+    <div class="table-tools"><span>Listado de dispositivos y direccionamiento</span><button id="clearFilters" class="secondary-btn" type="button">Limpiar filtros</button></div>
+    <div class="tablewrap"><table><thead><tr><th>TAG</th><th>Dispositivo</th><th>Tipo</th><th>Señal eléctrica</th><th>Dirección PLC</th></tr></thead><tbody id="ioTable"></tbody></table></div>
+    <p class="note">Las direcciones son ilustrativas y deben verificarse con la CPU, los módulos instalados y la configuración real en TIA Portal.</p>
+  </section>
+
+  <section class="panel references">
+    <span class="section-kicker">07 · DOCUMENTACIÓN</span><h2>Referencias técnicas</h2>
+    <ul>
+      <li><a href="https://www.siemens.com/es-es/products/sitrans/probe-lu240/" target="_blank" rel="noopener">Siemens SITRANS Probe LU240</a></li>
+      <li><a href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20" target="_blank" rel="noopener">Manual Siemens S7-1200</a></li>
+      <li><a href="https://www.ifm.com/" target="_blank" rel="noopener">ifm electronic – documentación SM6000</a></li>
+      <li><a href="https://www.burkert.com/en/type/6213" target="_blank" rel="noopener">Bürkert – electroválvula tipo 6213</a></li>
+      <li><a href="https://docs.python.org/3/" target="_blank" rel="noopener">Python – documentación oficial</a></li>
+      <li><a href="https://docs.streamlit.io/" target="_blank" rel="noopener">Streamlit – documentación oficial</a></li>
+    </ul>
+  </section>
+  <footer>Aplicación educativa de GP08 · No se conecta a un PLC físico ni acciona maquinaria industrial.</footer>
+</main>
+<div class="status-bar" id="statusBar">PLC SIMULADO | Temperatura: 25.0 °C | Nivel: 38 %</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
