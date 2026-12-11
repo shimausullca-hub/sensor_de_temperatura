@@ -1,0 +1,16 @@
+GP08 - INTERFAZ ANTERIOR + INDICADORES DE TEMPERATURA Y NIVEL
+
+Esta versión conserva la distribución sencilla de la interfaz anterior:
+- Sección 3: simulación del proceso con temperatura, nivel, presión y caudal.
+- Sección 4: tres tarjetas de control de actuadores.
+- Sección 5: tabla de direccionamiento I/O.
+- Barra inferior: temperatura y nivel actuales.
+
+Para publicar:
+1. Descomprime este archivo.
+2. Sube app.py y requirements.txt a la carpeta principal del repositorio GitHub.
+3. Reemplaza el app.py que se había subido en la versión anterior.
+4. Espera la actualización de Streamlit Cloud.
+
+Los datos son simulados. No hay comunicación real con el PLC ni con los sensores.
+Las direcciones I/O son ilustrativas y deben confirmarse en TIA Portal.
