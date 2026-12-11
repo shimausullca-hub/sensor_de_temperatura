@@ -1,31 +1,40 @@
-# GP08 – Explorador interactivo de arquitectura I/O
+# GP08 – Sistema de control térmico (versión corregida)
 
-Esta versión recupera la interfaz del explorador interactivo y agrega la supervisión simulada de temperatura y nivel.
+## Corrección realizada
+- Se corrigió el error `FileNotFoundError` al mostrar la imagen del entorno industrial.
+- La aplicación busca las imágenes usando la ruta del propio archivo `app.py`.
+- Si falta una imagen, muestra un aviso en pantalla en lugar de detener toda la aplicación.
+- Se incluye `industrial_room.png` tanto en la raíz del proyecto como en `assets/` para facilitar su carga.
 
-## Archivos principales
-- `app.py`: punto de entrada para Streamlit Community Cloud.
-- `index.html`: estructura visual del explorador.
-- `styles.css`: diseño visual.
-- `data.js`: datos de los componentes.
-- `app.js`: selección, filtros, fichas técnicas, tabla I/O y simulación.
-- `requirements.txt`: dependencia de Streamlit.
-- `assets/`: carpeta para fotografías propias.
+## MUY IMPORTANTE: subir todos los archivos
+En GitHub, sube el contenido completo de esta carpeta, manteniendo esta estructura:
 
-## Publicar en Streamlit Community Cloud
-1. Sube todos los archivos y la carpeta `assets` al directorio raíz del repositorio.
-2. En Streamlit Community Cloud, configura `app.py` como Main file path.
-3. Espera a que se reconstruya la aplicación.
+```text
+GP08_Explorador_IO_Python/
+├── app.py
+├── dispositivos.json
+├── requirements.txt
+├── README.md
+├── industrial_room.png
+└── assets/
+    ├── industrial_room.png
+    ├── pt100.png
+    ├── ultrasonic.png
+    ├── flowmeter.png
+    ├── float.png
+    └── ... (resto de imágenes)
+```
 
-No subas solamente `app.py`: también necesita `index.html`, `styles.css`, `data.js` y `app.js`.
+No subas únicamente `app.py`: si falta `assets/`, no se verán las fotografías locales ni el fondo industrial.
 
-## Funciones
-- Esquema del tanque con sensores y actuadores seleccionables.
-- Lista de componentes con búsqueda por TAG/nombre.
-- Filtros por DI, DO, AI, AO, HSC, alimentación y control.
-- Ficha técnica con imagen vectorial referencial, modelo, señal, alimentación, rango, dirección, módulo, conexión, precauciones y fuente.
-- Tabla general de I/O.
-- Simulación de temperatura, nivel, presión y caudal.
-- Indicadores del estado de resistencia, bomba y electroválvula.
+## Publicación
+En Streamlit Community Cloud, el archivo principal debe ser `app.py` y la rama `main`.
+Al subir cambios al repositorio, Streamlit reconstruirá la aplicación.
 
-## Nota
-Los valores de temperatura, nivel, presión y caudal son simulados. No existe comunicación física con el PLC. Las direcciones y los datos marcados como propuestos o por confirmar deben verificarse con el equipo exacto y TIA Portal.
+## Ejecución local
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+La aplicación es educativa y no controla un PLC físico.
