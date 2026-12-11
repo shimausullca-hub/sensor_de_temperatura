@@ -15,8 +15,8 @@
     "conexion": "Conectar el PT100 al transmisor según 2, 3 o 4 hilos; después llevar 4–20 mA al AI.",
     "observaciones": "Confirmar clase, rango, tipo de transmisor, alimentación y conexión.",
     "imagen": "assets/pt100.png",
-    "imagen_url": "https://image.made-in-china.com/202f0j00rDhbZTAaEjqO/Wzp-231PT100-Platinum-Thermal-Resistance-Integrated-Temperature-Transmitter-4-20mA-Temperature-Sensor-Probe.webp",
-    "fuente_imagen": "PT100 industrial con cabezal transmisor; imagen comercial referencial."
+    "foto_url": "https://image.made-in-china.com/2f0j00KwEoVmbJQWqD/PT100-Rtd-Sensor-4-20mA-Integrated-Industrial-Temperature-Transmitter.jpg",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "S02",
@@ -34,8 +34,8 @@
     "conexion": "Montar verticalmente, evitar obstáculos y configurar distancia y zona muerta.",
     "observaciones": "Confirmar alcance, conexión y condiciones de montaje.",
     "imagen": "assets/ultrasonic.png",
-    "imagen_url": "https://es-data.manualslib.com/product-images/ab5/29307/siemens-sitrans-probe-lu240-transmisores.jpg",
-    "fuente_imagen": "Siemens SITRANS Probe LU240; imagen de producto."
+    "foto_url": "https://static-data2.manualslib.com/product-images/8be/3169649/siemens-sitrans-probe-lu240-transmitter.jpg",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "S03",
@@ -53,8 +53,8 @@
     "conexion": "Respetar sentido de flujo, instalación y parámetros de salida.",
     "observaciones": "Confirmar frecuencia máxima, factor de pulsos y referencia exacta.",
     "imagen": "assets/flowmeter.png",
-    "imagen_url": "https://media.ifm.com/CIP/mediadelivery/rendition/b738dca0a523a846beaf5d22eda46774/-B1500-FJPG/SM6000",
-    "fuente_imagen": "ifm SM6000; imagen de producto del fabricante."
+    "foto_url": "https://media.ifm.com/CIP/mediadelivery/rendition/b738dca0a523a846beaf5d22eda46774/-B1500-FJPG/SM6000",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "S04",
@@ -72,8 +72,8 @@
     "conexion": "Cablear el contacto según su estado normal y la lógica de seguridad.",
     "observaciones": "Confirmar tensión/corriente de contacto, material y montaje.",
     "imagen": "assets/float.png",
-    "imagen_url": "https://cdn11.bigcommerce.com/s-rsvmdxl/images/stencil/1280x1280/products/65074/83719/L4_Brass_1280x1280__11457.1586364733.jpg?c=2",
-    "fuente_imagen": "Dwyer Flotect L4; interruptor de nivel por flotador, modelo referencial."
+    "foto_url": "https://image.made-in-china.com/202f0j00IeDkURzcHnqi/Auto-Stainless-Steel-Water-Controller-Tank-Float-Switch-Liquid-Level-Sensor.webp",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "Y01",
@@ -91,8 +91,8 @@
     "conexion": "Incluir termostato independiente, protección eléctrica y puesta a tierra. No operar en seco.",
     "observaciones": "Dimensionar potencia, corriente, tensión y material.",
     "imagen": "assets/heater.png",
-    "imagen_url": "https://www.zoro.com/static/cms/product/large/Z3F6Gwfo5oy.JPG",
-    "fuente_imagen": "Tempco TAT40006; calentador de inmersión de tanque, imagen comercial."
+    "foto_url": "https://image.made-in-china.com/2f0j00KuHoCmnByTbj/220-Volt-2000W-Industrial-Electric-Heating-Element-3-Phase-U-Tube-Immersion-Water-Heater-with-Tri-Clamp.jpg",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "Y02",
@@ -110,8 +110,8 @@
     "conexion": "Configurar datos de placa; evitar funcionamiento en seco y verificar entrada analógica del variador.",
     "observaciones": "Confirmar bomba, motor, variador, tensión y curva hidráulica.",
     "imagen": "assets/pump_vfd.png",
-    "imagen_url": "https://www.bombasapi.com.br/imagens/centrifuga/centrifuga-7.jpg",
-    "fuente_imagen": "Bomba centrífuga industrial acoplada a motor; imagen referencial."
+    "foto_url": "https://image.made-in-china.com/2f0j00wyNVnuIbPLcF/China-Single-Stage-Centrifugal-Circulation-Water-Pump.jpg",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "Y03",
@@ -129,8 +129,8 @@
     "conexion": "Verificar sentido de flujo, presión diferencial y supresión de transitorios de bobina.",
     "observaciones": "Confirmar diámetro, presión, material y corriente.",
     "imagen": "assets/solenoid.png",
-    "imagen_url": "https://www.fluidairfittings.co.uk/cdn/shop/products/IFT-M316-58925W-large1425_1425x.png?v=1656339754",
-    "fuente_imagen": "Parker 221G6536-24DC; electroválvula industrial, imagen de producto."
+    "foto_url": "https://a.allegroimg.com/original/110cda/59d5a59945c1a9167a4a3f9441d6/Elektroventil-na-vodu-1-palec-24-V-DC-elektromagneticky-ventil-UZAVRENY",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "PLC01",
@@ -148,8 +148,8 @@
     "conexion": "Verificar variante exacta, capacidad HSC, carga de salidas y compatibilidad de módulos.",
     "observaciones": "Confirmar referencia completa y versión de CPU.",
     "imagen": "assets/plc.png",
-    "imagen_url": "https://www.yapotomasyon.com/idea/ps/49/myassets/products/607/6es7214-1ag40-0xb0_min.png?revision=1761153675",
-    "fuente_imagen": "Siemens SIMATIC S7-1200 CPU 1214C; imagen de producto."
+    "foto_url": "https://www.damencnc.com/userdata/artikelen/plc-s7-1200-cpu-1214c-dc-dc-dc-6es7214-1ag40-0xb0-6537001-en-G.jpg",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "MOD01",
@@ -167,8 +167,8 @@
     "conexion": "Configurar tipo de señal, rango y diagnóstico del canal.",
     "observaciones": "Confirmar número de canales y referencia exacta.",
     "imagen": "assets/ai_module.png",
-    "imagen_url": "https://cdn.awsli.com.br/2500x2500/2459/2459687/produto/339971800/imagem-do-whatsapp-de-2025-02-25---s--17-20-29_2ea5f14c-o9n5s20yxm.jpg",
-    "fuente_imagen": "Siemens SM 1231 AI; módulo de entradas analógicas, foto comercial."
+    "foto_url": "https://industrial.rubicon.tech/cdn/shop/products/712bbaf15f000123a6f2af7ebb8189b7.png?v=1662461406",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "MOD02",
@@ -186,8 +186,8 @@
     "conexion": "Configurar salida en tensión y verificar común/señal.",
     "observaciones": "Confirmar variante y rango eléctrico.",
     "imagen": "assets/ao_module.png",
-    "imagen_url": "https://www.lojaeletrica.com.br/media/catalog/product/2/5/2570303320528_modulo_saida_analogica_sm1232_2ao_6es72324hb320xb0_siemens.jpg?bg-color=255%2C255%2C255&fit=bounds&height=&optimize=high&width=",
-    "fuente_imagen": "Siemens SM 1232 AQ; módulo de salidas analógicas, foto comercial."
+    "foto_url": "https://cpimg.tistatic.com/08919433/b/4/extra-08919433.jpg",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "F01",
@@ -205,8 +205,8 @@
     "conexion": "Calcular carga, respetar polaridad y proteger circuitos.",
     "observaciones": "Confirmar corriente nominal y potencia requerida.",
     "imagen": "assets/power_supply.png",
-    "imagen_url": "https://static.siemens.com/mimes/10001000PNG/P_KT01_XX_01323P.png",
-    "fuente_imagen": "Siemens SITOP PSU100C 24 V/3.7 A; imagen de producto."
+    "foto_url": "https://static.siemens.com/mimes/10001000PNG/P_KT01_XX_01323P.png",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "INT01",
@@ -224,8 +224,8 @@
     "conexion": "Configurar rango, conexión de hilos y polaridad.",
     "observaciones": "Seleccionar modelo y rango definitivo.",
     "imagen": "assets/transmitter.png",
-    "imagen_url": "https://img.mweb.com.tw/thumb/429/600x600/Product/Picutre/tp01-new-logo-20220506.jpg",
-    "fuente_imagen": "eYc TP01; transmisor RTD para montaje en cabezal, imagen comercial."
+    "foto_url": "",
+    "foto_tipo": "Ilustración esquemática referencial"
   },
   {
     "tag": "INT02",
@@ -243,8 +243,8 @@
     "conexion": "Dimensionar contactos, protección y categoría de empleo.",
     "observaciones": "Confirmar corriente, tensión y tipo de carga.",
     "imagen": "assets/contactor.png",
-    "imagen_url": "https://www.proshop.dk/Images/915x900/2952320_cb34187f682b.jpg",
-    "fuente_imagen": "Schneider Electric TeSys D LC1D09BD; contactor con bobina 24 VDC."
+    "foto_url": "https://images.wiautomation.com/public/images/landing/anticipa/product/3TH20317JB4.jpg",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "INT03",
@@ -262,8 +262,8 @@
     "conexion": "Verificar corriente, supresión de transitorios y estado de contactos.",
     "observaciones": "Confirmar referencia y capacidad de contactos.",
     "imagen": "assets/relay.png",
-    "imagen_url": "https://media.rs-online.com/R8018560-01.jpg",
-    "fuente_imagen": "Schrack V23057; relé de interfaz para montaje en riel DIN."
+    "foto_url": "https://images.tcdn.com.br/img/img_prod/1079280/rele_de_interface_plug_in_24vcc_2na_siemens_15459_1_51e8c3f8e5a723fa0163c42878ab6ee3.jpg",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "INT04",
@@ -281,8 +281,8 @@
     "conexion": "Configurar datos del motor y protecciones; no conectar motor a salidas PLC.",
     "observaciones": "Confirmar modelo, tensión y entradas de control.",
     "imagen": "assets/vfd.png",
-    "imagen_url": "https://onninen-file-storage.imgix.net/pimimg/24846811.png?fit=fill&h=630&w=1200",
-    "fuente_imagen": "Siemens SINAMICS G120C; variador de frecuencia, modelo referencial."
+    "foto_url": "https://cdn.plc-trade.com/pub/41156/6sl3200-0ae12-3ab0.jpg",
+    "foto_tipo": "Fotografía de producto referencial"
   },
   {
     "tag": "INT05",
@@ -300,7 +300,7 @@
     "conexion": "Dimensionar con corriente de carga, sección de conductor y cortocircuito disponible.",
     "observaciones": "No definir calibre sin cálculo eléctrico.",
     "imagen": "assets/breaker.png",
-    "imagen_url": "https://media.rs-online.com/Y2142070-01.jpg",
-    "fuente_imagen": "Schneider Electric Multi9 C60N; interruptor termomagnético, modelo referencial."
+    "foto_url": "",
+    "foto_tipo": "Ilustración esquemática referencial"
   }
 ]
