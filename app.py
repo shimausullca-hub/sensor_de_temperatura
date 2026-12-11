@@ -1,152 +1,187 @@
-import json
-from pathlib import Path
-import pandas as pd
 import streamlit as st
+import pandas as pd
 
-st.set_page_config(page_title="GP08 | Sistema de control térmico", page_icon="🏭", layout="wide")
-ROOT = Path(__file__).resolve().parent
+# ============================================================
+# GP08 - SISTEMA DE CONTROL TERMICO DE UN TANQUE INDUSTRIAL
+# Panel de simulacion educativa con Streamlit
+# ============================================================
 
-def find_asset(relative_path):
-    """Busca archivos tanto junto a app.py como dentro de assets/."""
-    candidate = ROOT / relative_path
-    if candidate.is_file():
-        return candidate
-    candidate = ROOT / "assets" / Path(relative_path).name
-    if candidate.is_file():
-        return candidate
-    return None
-
-data_file = ROOT / "dispositivos.json"
-with data_file.open(encoding="utf-8") as f:
-    devices = json.load(f)
-by_tag = {d["tag"]: d for d in devices}
-if "selected_tag" not in st.session_state:
-    st.session_state.selected_tag = "S01"
-
-SIGNALS = {"DI":"Entrada digital", "DO":"Salida digital", "AI":"Entrada analógica", "AO":"Salida analógica", "HSC":"Contador rápido", "DO + AO":"Mando digital + referencia analógica", "POWER":"Alimentación", "PLC":"Controlador", "PROTECT":"Protección"}
-COLORS = {"DI":"#2563eb", "DO":"#ea580c", "AI":"#0891b2", "AO":"#7c3aed", "HSC":"#15803d", "DO + AO":"#7c3aed", "POWER":"#64748b", "PLC":"#0f766e", "PROTECT":"#b91c1c"}
+st.set_page_config(
+    page_title="GP08 | Sistema de control térmico",
+    page_icon="🌡️",
+    layout="wide",
+)
 
 st.markdown("""
 <style>
-.block-container{padding-top:1.1rem;padding-bottom:2.5rem;max-width:1500px}
-.hero-title{font-size:2.15rem;font-weight:800;margin:0;color:#f8fafc}
-.hero-sub{color:#dbeafe;font-size:1rem;margin:.3rem 0 0}
-.section-label{font-weight:800;letter-spacing:.04em;color:#dbeafe;text-transform:uppercase;font-size:.8rem}
-div.stButton>button{width:100%;min-height:3.1rem;border-radius:11px;border:1px solid #64748b;font-weight:650}
-div.stButton>button:hover{border-color:#38bdf8;color:#0284c7}
-[data-testid="stMetric"]{background:#f1f5f9;padding:12px;border-radius:12px;color:#0f172a}
-div[data-testid="stExpander"]{border-radius:10px}
-/* Métricas con contraste alto: evita tarjetas blancas y texto casi invisible */
-div[data-testid="stMetric"]{background:#172b3d !important;border:1px solid #35536d;border-radius:12px;padding:14px 16px !important}
-div[data-testid="stMetricLabel"],div[data-testid="stMetricLabel"] p{color:#cbd5e1 !important;font-weight:700 !important}
-div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] div{color:#ffffff !important;font-weight:800 !important}
-div[data-testid="stMetricDelta"]{color:#bae6fd !important}
-.component-hint{background:linear-gradient(120deg,#102b40,#173b50);border:1px solid #315b73;border-radius:12px;padding:14px 16px;color:#e2e8f0;margin:.5rem 0 1rem}
-.photo-note{font-size:.78rem;color:#94a3b8}
-
+.stApp { background-color: #edf2f7; }
+.block-container { padding-top: 1.2rem; padding-bottom: 4.5rem; max-width: 1400px; }
+h1, h2, h3 { color: #173b68; }
+.panel {
+    background: #ffffff;
+    border: 1px solid #e4eaf1;
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(25, 55, 90, 0.05);
+}
+.actuator {
+    background: #f1f5f9;
+    border-radius: 11px;
+    padding: 17px 18px;
+    min-height: 140px;
+}
+.actuator-name { color: #27384d; font-size: 1.05rem; font-weight: 750; margin-bottom: 13px; }
+.badge-on {
+    display: inline-block; background: #16865e; color: white;
+    border-radius: 7px; padding: 8px 15px; font-size: .86rem; font-weight: 700;
+}
+.badge-off {
+    display: inline-block; background: #68778a; color: white;
+    border-radius: 7px; padding: 8px 15px; font-size: .86rem; font-weight: 700;
+}
+.state-on { color: #15945f; font-weight: 800; margin-top: 10px; }
+.state-off { color: #c43d43; font-weight: 800; margin-top: 10px; }
+.footer-status {
+    position: fixed; bottom: 0; left: 0; width: 100%;
+    background: #dceaff; color: #294766; text-align: center;
+    padding: 11px 8px; font-weight: 750; z-index: 999;
+    border-top: 1px solid #c8d9ef;
+}
+.small-note { color: #8b7655; font-size: .82rem; }
 </style>
 """, unsafe_allow_html=True)
 
-# Main screen: industrial photograph with educational component markers.
-bg = find_asset("industrial_room.png")
-hotspots = find_asset("industrial_room_hotspots.jpg")
-hero_image = hotspots if hotspots else bg
-if hero_image:
-    st.image(str(hero_image), use_container_width=True)
+st.title("Sistema de control térmico")
+st.caption("GP08 | Medición y regulación de temperatura en un tanque industrial de agua")
+
+# Valores iniciales de la simulación
+defaults = {
+    "temperatura": 25.0,
+    "nivel": 38,
+    "presion": 2.0,
+    "caudal": 10.0,
+    "modo_auto": True,
+    "forzar_resistencia": False,
+    "forzar_bomba": False,
+    "forzar_valvula": False,
+}
+for key, value in defaults.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
+
+# 1. Parámetros y simulación del proceso
+st.markdown('<div class="panel">', unsafe_allow_html=True)
+st.markdown("### 3. Simulación del proceso")
+st.caption("Mueva los controles para observar cómo cambian las condiciones del tanque.")
+
+col_left, col_right = st.columns(2)
+with col_left:
+    st.session_state.temperatura = st.slider(
+        "Temperatura del tanque (°C)", min_value=0.0, max_value=100.0,
+        value=float(st.session_state.temperatura), step=0.5
+    )
+    st.session_state.nivel = st.slider(
+        "Nivel del tanque (%)", min_value=0, max_value=100,
+        value=int(st.session_state.nivel), step=1
+    )
+with col_right:
+    st.session_state.presion = st.slider(
+        "Presión (bar)", min_value=0.0, max_value=10.0,
+        value=float(st.session_state.presion), step=0.1
+    )
+    st.session_state.caudal = st.slider(
+        "Caudal (L/min)", min_value=0.0, max_value=100.0,
+        value=float(st.session_state.caudal), step=0.5
+    )
+st.markdown("</div>", unsafe_allow_html=True)
+
+# Lógica educativa de actuadores
+temperatura = float(st.session_state.temperatura)
+nivel = int(st.session_state.nivel)
+presion = float(st.session_state.presion)
+caudal = float(st.session_state.caudal)
+
+if st.session_state.modo_auto:
+    bomba_on = nivel > 10 and caudal > 0
+    valvula_on = nivel < 35
+    resistencia_on = nivel >= 20 and caudal > 0 and temperatura < 68
 else:
-    st.warning("No se encontró la imagen del entorno. Comprueba que la carpeta assets esté incluida en GitHub.")
-st.markdown('<div class="hero-title">Sistema de control térmico</div><div class="hero-sub">Tanque industrial de agua · medición, circulación y regulación automática · PLC Siemens S7-1200</div>', unsafe_allow_html=True)
-st.caption("Entorno industrial ilustrativo. Los marcadores S01–Y03 y PLC indican zonas aproximadas; no son una ubicación de montaje ni un plano de instalación.")
+    bomba_on = st.session_state.forzar_bomba
+    valvula_on = st.session_state.forzar_valvula
+    resistencia_on = st.session_state.forzar_resistencia and nivel >= 20 and caudal > 0
 
-sensors=[d for d in devices if d["categoria"]=="Sensor"]
-actuators=[d for d in devices if d["categoria"]=="Actuador"]
-control=[d for d in devices if d["categoria"] not in ("Sensor","Actuador")]
+# 2. Control de actuadores
+st.markdown('<div class="panel">', unsafe_allow_html=True)
+st.markdown("### 4. Control de actuadores")
 
-st.markdown("### Explora la instalación por componentes")
-st.markdown('<div class="component-hint"><b>Cómo usar:</b> identifica los marcadores sobre la fotografía y selecciona el TAG correspondiente en los botones. La fotografía del equipo y su información técnica aparecerán en el panel inferior.</div>', unsafe_allow_html=True)
-
-def component_group(title, items, columns=4):
-    st.markdown(f"**{title}**")
-    cols=st.columns(columns)
-    for i,d in enumerate(items):
-        with cols[i%columns]:
-            active = st.session_state.selected_tag == d["tag"]
-            label = ("✓ " if active else "") + d["tag"] + " · " + d["nombre"].split(" ")[0]
-            if st.button(label, key=f"pick_{d['tag']}", type="primary" if active else "secondary"):
-                st.session_state.selected_tag=d["tag"]
-                st.rerun()
-
-component_group("Sensores", sensors, 4)
-component_group("Actuadores", actuators, 3)
-component_group("Control, alimentación e interfaces", control, 4)
-
-selected=by_tag[st.session_state.selected_tag]
-st.divider()
-st.markdown(f"## {selected['tag']} — {selected['nombre']}")
-photo_col, info_col=st.columns([0.9,1.35],gap="large")
-with photo_col:
-    local_photo = find_asset(selected.get("imagen", ""))
-    if selected.get("foto_url"):
-        try:
-            st.image(selected["foto_url"], use_container_width=True)
-            st.caption("Fotografía de producto referencial. El modelo comercial puede variar respecto al equipo definitivo.")
-        except Exception:
-            if local_photo:
-                st.image(str(local_photo), use_container_width=True)
-                st.caption("No se pudo cargar la fotografía externa; se muestra la imagen local.")
-            else:
-                st.info("No se pudo cargar la fotografía externa y no se encontró la imagen local. Verifica que hayas subido la carpeta assets.")
-    elif local_photo:
-        st.image(str(local_photo), use_container_width=True)
-        st.caption("Imagen referencial del componente; confirma el modelo definitivo con su ficha del fabricante.")
-    else:
-        st.info("No se encontró la imagen local del componente. Sube la carpeta assets completa desde el ZIP.")
-    st.markdown(f"**Señal:** `{selected['senal']}` · {SIGNALS.get(selected['senal'],selected['categoria'])}")
+modo_col, info_col = st.columns([1, 2])
+with modo_col:
+    st.session_state.modo_auto = st.toggle("Modo automático", value=st.session_state.modo_auto)
 with info_col:
-    st.write(selected["funcion"])
-    x,y=st.columns(2)
-    x.metric("Categoría",selected["categoria"])
-    y.metric("Identificador",selected["tag"])
-    with st.expander("📋 Información técnica resumida",expanded=True):
-        st.markdown(f"**Variable:** {selected['variable']}  \n**Principio:** {selected['principio']}  \n**Salida:** {selected['salida']}  \n**Alimentación:** {selected['alimentacion']}  \n**Rango / dato técnico:** {selected['rango']}")
-    with st.expander("🔌 Conexión con el sistema"):
-        st.markdown(f"**Dirección/canal:** {selected['direccion']}  \n**Interfaz:** {selected['interfaz']}  \n**Conexión y precauciones:** {selected['conexion']}")
-    with st.expander("⚠️ Observaciones por confirmar"):
-        st.write(selected["observaciones"])
+    st.caption("En modo automático, los estados se determinan a partir de los valores simulados. En modo manual se pueden solicitar estados desde los controles.")
 
-st.divider()
-tab_arch,tab_io,tab_seq,tab_safe=st.tabs(["🏭 Arquitectura del proceso","📋 Tabla I/O","🔄 Secuencia de operación","🛡️ Seguridad y referencias"])
-with tab_arch:
-    st.subheader("Arquitectura conceptual")
-    if bg:
-        st.image(str(bg), use_container_width=True, caption="Entorno industrial ilustrativo. La arquitectura funcional se describe a continuación.")
-    else:
-        st.warning("Falta assets/industrial_room.png. Sube la carpeta assets completa para mostrar el entorno industrial.")
-    st.info("Sensores → módulos de entrada → PLC S7-1200 → interfaces de potencia → calentador, bomba y electroválvula. Este esquema es educativo y no equivale a un plano de cableado.")
-    st.markdown("#### Selección rápida desde la arquitectura")
-    quick_cols=st.columns(4)
-    quick_tags=["S01","S02","S03","S04","Y01","Y02","Y03","PLC01"]
-    for i,tag in enumerate(quick_tags):
-        item=by_tag[tag]
-        with quick_cols[i%4]:
-            if st.button(f"{tag} · {item['nombre'].split(' ')[0]}",key=f"arch_{tag}",use_container_width=True):
-                st.session_state.selected_tag=tag
-                st.rerun()
-with tab_io:
-    rows=[{"TAG":d["tag"],"Componente":d["nombre"],"Categoría":d["categoria"],"Señal":d["senal"],"Dirección/canal":d["direccion"],"Interfaz":d["interfaz"]} for d in devices]
-    df=pd.DataFrame(rows)
-    st.dataframe(df,use_container_width=True,hide_index=True)
-    st.download_button("⬇️ Descargar tabla I/O CSV",df.to_csv(index=False).encode("utf-8-sig"),"tabla_IO_GP08.csv","text/csv")
-    st.caption("Direcciones ilustrativas: validar en TIA Portal según CPU, módulos y configuración real. El HSC se asigna en la configuración de hardware.")
-with tab_seq:
-    sequence=["El operador establece una consigna de referencia de 70 °C.","La electroválvula permite el ingreso de agua.","El PT100 mide la temperatura y el transmisor entrega 4–20 mA.","El sensor ultrasónico supervisa el nivel.","El flotador confirma el nivel mínimo de seguridad.","El caudalímetro genera pulsos para la entrada rápida HSC.","El PLC valida nivel y circulación antes de habilitar el calentador.","El PLC acciona el contactor o SSR del calentador.","La bomba recircula el agua; el variador regula la velocidad si corresponde.","Al alcanzar la consigna, el PLC desactiva el calentamiento."]
-    for i,s in enumerate(sequence,1): st.write(f"**{i}.** {s}")
-with tab_safe:
-    safety=[("Calentamiento sin agua","Interbloqueo por nivel mínimo y termostato independiente."),("Sobretemperatura","Limitador térmico independiente y corte de potencia."),("Falta de circulación","Deshabilitar el calentador si no se confirma caudal."),("Choque eléctrico","Puesta a tierra y protecciones dimensionadas por personal competente."),("Quemaduras","Aislamiento térmico y señalización."),("Sobrepresión","Tanque y accesorios adecuados a las condiciones de diseño.")]
-    for title,body in safety:
-        with st.expander(title): st.write(body)
-    st.markdown("**Referencias:** [Siemens S7-1200](https://www.siemens.com/), [Siemens SITRANS LU240](https://www.siemens.com/), [ifm SM6000](https://www.ifm.com/).")
-    st.warning("Aplicación educativa. No se conecta a un PLC físico ni acciona maquinaria. Las fotografías son referenciales y los datos deben contrastarse con las hojas técnicas del modelo seleccionado.")
+if not st.session_state.modo_auto:
+    m1, m2, m3 = st.columns(3)
+    with m1:
+        st.session_state.forzar_resistencia = st.toggle("Orden resistencia", value=st.session_state.forzar_resistencia)
+    with m2:
+        st.session_state.forzar_bomba = st.toggle("Orden bomba", value=st.session_state.forzar_bomba)
+    with m3:
+        st.session_state.forzar_valvula = st.toggle("Orden electroválvula", value=st.session_state.forzar_valvula)
+    # Recalcular con órdenes manuales y mantener interbloqueo de seguridad
+    bomba_on = st.session_state.forzar_bomba
+    valvula_on = st.session_state.forzar_valvula
+    resistencia_on = st.session_state.forzar_resistencia and nivel >= 20 and caudal > 0
 
-st.divider()
-st.caption("GP08 · Mecatrónica Industrial · Explorador interactivo de componentes I/O")
+actuators = [
+    ("Resistencia eléctrica", resistencia_on),
+    ("Bomba de circulación", bomba_on),
+    ("Electroválvula", valvula_on),
+]
+cols = st.columns(3)
+for col, (name, is_on) in zip(cols, actuators):
+    with col:
+        st.markdown('<div class="actuator">', unsafe_allow_html=True)
+        st.markdown(f'<div class="actuator-name">{name}</div>', unsafe_allow_html=True)
+        state_badge = "badge-on" if is_on else "badge-off"
+        state_text = "ENCENDIDA" if is_on else "APAGADA"
+        state_class = "state-on" if is_on else "state-off"
+        mode_text = "AUTOMÁTICA" if st.session_state.modo_auto else "MANUAL"
+        st.markdown(f'<span class="{state_badge}">{mode_text}: {"ON" if is_on else "OFF"}</span>', unsafe_allow_html=True)
+        st.markdown(f'<div class="{state_class}">{state_text}</div>', unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+if nivel < 20:
+    st.warning("SEGURIDAD: nivel insuficiente. La resistencia permanece desactivada.")
+elif caudal <= 0:
+    st.warning("SEGURIDAD: no se detecta circulación. La resistencia permanece desactivada.")
+elif temperatura >= 70:
+    st.success("Consigna alcanzada: el calentamiento se encuentra desactivado.")
+
+st.markdown('<p class="small-note">Simulación educativa: no controla un PLC ni maquinaria real.</p>', unsafe_allow_html=True)
+st.markdown("</div>", unsafe_allow_html=True)
+
+# 3. Tabla de direccionamiento I/O
+st.markdown('<div class="panel">', unsafe_allow_html=True)
+st.markdown("### 5. Tabla de direccionamiento I/O")
+io_data = [
+    ["S01 – PT100 con transmisor", "Entrada analógica", "%IW64", "Medición de temperatura"],
+    ["S02 – Sensor ultrasónico", "Entrada analógica", "%IW66", "Medición del nivel"],
+    ["S03 – Caudalímetro", "Entrada rápida / pulsos", "HSC (por configurar)", "Supervisión del caudal"],
+    ["S04 – Flotador mínimo", "Entrada digital", "%I0.4", "Seguridad por nivel mínimo"],
+    ["Y01 – Resistencia", "Salida digital", "%Q0.0", "Mando del calentador mediante contactor/SSR"],
+    ["Y02 – Bomba", "Salida digital", "%Q0.1", "Mando de marcha del variador"],
+    ["Y02 – Referencia variador", "Salida analógica", "%QW64", "Referencia de velocidad, si corresponde"],
+    ["Y03 – Electroválvula", "Salida digital", "%Q0.2", "Control de ingreso de agua"],
+]
+df = pd.DataFrame(io_data, columns=["Dispositivo", "Tipo", "Dirección", "Función"])
+st.dataframe(df, use_container_width=True, hide_index=True)
+st.caption("Direcciones ilustrativas. Deben confirmarse según la CPU, los módulos instalados y la configuración real en TIA Portal.")
+st.markdown("</div>", unsafe_allow_html=True)
+
+# Estado inferior, como en la referencia visual
+st.markdown(
+    f'<div class="footer-status">PLC SIMULADO | Temperatura: {temperatura:.1f} °C | Nivel: {nivel} %</div>',
+    unsafe_allow_html=True
+)
